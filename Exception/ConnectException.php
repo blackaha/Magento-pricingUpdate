@@ -22,6 +22,11 @@ class ConnectException extends \RuntimeException
         parent::__construct($message);
     }
 
+    /**
+     * Short code, for the log.
+     *
+     * @return string
+     */
     public function getReason(): string
     {
         return $this->reason;

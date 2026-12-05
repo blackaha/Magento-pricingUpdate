@@ -1,12 +1,18 @@
-# BlackAha Pricing Updater for Magento 2
+# BlackAha Dynamic Pricing for Magento 2
 
 Keeps your Magento product prices in line with the prices you set in **BlackAha**. When BlackAha sends a new price,
 the module finds the product by its SKU, updates the price, and tells BlackAha whether it worked and why not when it
 didn't. You stay in control: nothing is converted, rounded or guessed.
 
-- Version 1.0.0 · Magento Open Source / Adobe Commerce 2.4.4 or later (tested on 2.4.9) · PHP 8.1 to 8.4
+- Version 1.0.0 · Magento Open Source / Adobe Commerce 2.4.4 or later (tested on 2.4.9) · PHP 8.1 to 8.5
 - License: OSL-3.0 and AFL-3.0 (see `LICENSE.txt` and `LICENSE_AFL.txt`)
 - Requires a BlackAha account whose plan includes automatic price updates
+
+## Documentation
+
+- `blackaha-dynamicpricing-install-guide.pdf`: requirements, installation, upgrade and removal
+- `blackaha-dynamicpricing-user-guide.pdf`: connecting the store, settings and daily use
+- `blackaha-dynamicpricing-manual-reference.pdf`: every screen, setting, message, permission and stored item
 
 ## What you need
 
@@ -42,14 +48,14 @@ bin/magento cache:flush
 After installation, sign out of the Magento admin and sign in again so that the new menu entry appears.
 
 The module does not change any Magento file. It adds its own database tables, the menu entry
-**Catalog → Pricing Updater**, a configuration section, and a daily cleanup cron job. Make sure the Magento cron is
+**Catalog → Dynamic Pricing**, a configuration section, and a daily cleanup cron job. Make sure the Magento cron is
 running (`bin/magento cron:install`).
 
 ## Connecting your store to BlackAha
 
 ### One-click connection (recommended)
 
-1. Open **Catalog → Pricing Updater**.
+1. Open **Catalog → Dynamic Pricing**.
 2. Check that both lines under *Connect your store to BlackAha* show a green tick. If not, see
    [Troubleshooting](#troubleshooting).
 3. Click **Connect to BlackAha**. Sign in to BlackAha if asked, and approve the connection.
@@ -63,7 +69,7 @@ BlackAha sends no price until the connection test has succeeded.
 
 Use this if the one-click connection is not available for your store.
 
-1. Open **Catalog → Pricing Updater** and expand **Connect manually**.
+1. Open **Catalog → Dynamic Pricing** and expand **Connect manually**.
 2. Click **Copy** next to *Webhook URL*.
 3. In BlackAha, open **Workspace Settings → Pricing rules → Store connection**, paste the Webhook URL and save.
    BlackAha shows a **signing secret** once: copy it.
@@ -74,7 +80,7 @@ Keep the signing secret private. It is stored encrypted, never shown again, and 
 
 ## Settings
 
-*Stores → Configuration → Catalog → BlackAha Pricing Updater → Price updates*
+*Stores → Configuration → BlackAha → Dynamic Pricing → Price updates*
 
 - **Website for price updates**: used only when *Stores → Configuration → Catalog → Catalog → Price → Catalog Price Scope* is **Website**.
   Prices are written to this one website, never to all websites at once. With a single website it is chosen
@@ -98,7 +104,7 @@ Keep the signing secret private. It is stored encrypted, never shown again, and 
 - Prices are reindexed and the affected product pages are cleared from the page cache right away. With the price
   indexer on **Update by Schedule**, category pages and search show the new price after the next cron run.
 
-Every update is listed under **Recent price updates** on the Pricing Updater page, with its result and, when it was
+Every update is listed under **Recent price updates** on the Dynamic Pricing page, with its result and, when it was
 not applied, the reason.
 
 ## Troubleshooting
@@ -119,14 +125,14 @@ not applied, the reason.
 | *The price is in EUR but the store's base currency is USD.* | Use the same currency in BlackAha and in Magento. Prices are never converted. |
 | *The store sets prices per website, and no website is chosen…* | Choose **Website for price updates** in the settings above. |
 | *The store did not keep the new price: … the product sells at …* | A catalog price rule, a tier price or another extension changes the price. Adjust it, then send the price again. |
-| The menu entry does not appear | Sign out of the admin and sign in again; check that your admin role has *Catalog → Pricing Updater* allowed (*System → Permissions → User Roles*). |
+| The menu entry does not appear | Sign out of the admin and sign in again; check that your admin role has *Catalog → Dynamic Pricing* allowed (*System → Permissions → User Roles*). |
 
 The module writes connection problems (never secrets) to `var/log/dynamic_pricing.log`. Please include the relevant
 lines when you contact support.
 
 ## Disconnecting and uninstalling
 
-- **Disconnect** (on the Pricing Updater page) removes the signing secret: the store refuses price updates until it
+- **Disconnect** (on the Dynamic Pricing page) removes the signing secret: the store refuses price updates until it
   is connected again.
 - Installed with Composer: `bin/magento module:uninstall BlackAha_DynamicPricing` removes the module, its tables and
   its settings. Prices already applied stay as they are.

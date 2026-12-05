@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Configuration moved to its own tab: Stores → Configuration → BlackAha → Dynamic Pricing.
+- Admin menu and page renamed to Catalog → Dynamic Pricing.
+- "Use system value" available on both settings.
+- Code brought in line with the Magento Coding Standard; no change in behaviour.
+
 ## 1.0.0 (2026-10-21)
 
 First release, for Magento Open Source and Adobe Commerce 2.4.4 or later.

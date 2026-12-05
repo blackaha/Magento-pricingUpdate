@@ -1,15 +1,26 @@
 <?xml version="1.0"?>
 <!--
+/**
+ * Copyright © BlackAha. All rights reserved.
+ * See LICENSE.txt (OSL-3.0) and LICENSE_AFL.txt (AFL-3.0).
+ */
+-->
+<!--
     Real tables rather than cache entries: a cache may be flushed at any time, and
     losing a recorded result would let the same update be applied twice.
 -->
-<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
-    <table name="blackaha_dynamic_pricing_ledger" resource="default" engine="innodb" comment="Pricing Updater: final result of each update">
-        <column xsi:type="varchar" name="update_id" length="64" nullable="false" comment="Update id sent by the pricing service"/>
-        <column xsi:type="varchar" name="batch_id" length="64" nullable="false" default="" comment="Batch that concluded the update"/>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="blackaha_dynamic_pricing_ledger" resource="default" engine="innodb"
+           comment="BlackAha Dynamic Pricing: final result of each update">
+        <column xsi:type="varchar" name="update_id" length="64" nullable="false"
+                comment="Update id sent by the pricing service"/>
+        <column xsi:type="varchar" name="batch_id" length="64" nullable="false" default=""
+                comment="Batch that concluded the update"/>
         <column xsi:type="varchar" name="sku" length="191" nullable="false" default="" comment="SKU"/>
         <column xsi:type="varchar" name="status" length="16" nullable="false" comment="applied or failed"/>
-        <column xsi:type="decimal" name="applied_price" scale="8" precision="26" unsigned="false" nullable="true" comment="Price now in effect"/>
+        <column xsi:type="decimal" name="applied_price" scale="8" precision="26" unsigned="false" nullable="true"
+                comment="Price now in effect"/>
         <column xsi:type="varchar" name="reference" length="200" nullable="true" comment="Store reference"/>
         <column xsi:type="text" name="message" nullable="true" comment="Reason of a failure"/>
         <column xsi:type="datetime" name="created_at" nullable="false" comment="Concluded at, UTC"/>
@@ -20,7 +31,8 @@
             <column name="created_at"/>
         </index>
     </table>
-    <table name="blackaha_dynamic_pricing_nonce" resource="default" engine="innodb" comment="Pricing Updater: nonces already received">
+    <table name="blackaha_dynamic_pricing_nonce" resource="default" engine="innodb"
+           comment="BlackAha Dynamic Pricing: nonces already received">
         <column xsi:type="varchar" name="nonce" length="32" nullable="false" comment="Nonce"/>
         <column xsi:type="int" name="seen_at" unsigned="true" nullable="false" comment="Unix time"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">

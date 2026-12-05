@@ -1,6 +1,19 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
-    <preference for="BlackAha\DynamicPricing\Model\NonceRegistryInterface" type="BlackAha\DynamicPricing\Model\Ledger"/>
+<!--
+/**
+ * Copyright © BlackAha. All rights reserved.
+ * See LICENSE.txt (OSL-3.0) and LICENSE_AFL.txt (AFL-3.0).
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!--
+        No Magento\Config\Model\Config\TypePool "sensitive" entry is needed: the signing secret is never kept
+        in core_config_data. It is encrypted with the installation key and stored in the flag table, so
+        app:config:dump never exports it. The two configuration fields (website, retention days) are not secret.
+    -->
+    <preference for="BlackAha\DynamicPricing\Model\NonceRegistryInterface"
+                type="BlackAha\DynamicPricing\Model\Ledger"/>
 
     <!-- var/log/dynamic_pricing.log. Never receives a secret. -->
     <virtualType name="BlackAha\DynamicPricing\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">

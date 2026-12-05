@@ -1,6 +1,6 @@
 <?php
 /**
- * BlackAha Pricing Updater for Magento.
+ * BlackAha Dynamic Pricing for Magento.
  */
 declare(strict_types=1);
 

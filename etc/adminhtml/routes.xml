@@ -1,5 +1,12 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
+<!--
+/**
+ * Copyright © BlackAha. All rights reserved.
+ * See LICENSE.txt (OSL-3.0) and LICENSE_AFL.txt (AFL-3.0).
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
     <router id="admin">
         <route id="dynamicpricing" frontName="dynamicpricing">
             <module name="BlackAha_DynamicPricing" before="Magento_Backend"/>

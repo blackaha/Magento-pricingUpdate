@@ -5,7 +5,8 @@
  * See LICENSE.txt (OSL-3.0) and LICENSE_AFL.txt (AFL-3.0).
  */
 -->
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
     <module name="BlackAha_DynamicPricing">
         <sequence>
             <module name="Magento_Store"/>

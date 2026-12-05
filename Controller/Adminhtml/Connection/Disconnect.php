@@ -12,10 +12,17 @@ use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Redirect;
 
+/**
+ * Disconnects the store: every request is refused until it is connected again.
+ */
 class Disconnect extends Action implements HttpPostActionInterface
 {
     public const ADMIN_RESOURCE = 'BlackAha_DynamicPricing::manage';
 
+    /**
+     * @param Context $context
+     * @param Settings $settings
+     */
     public function __construct(
         Context $context,
         private readonly Settings $settings
@@ -23,6 +30,11 @@ class Disconnect extends Action implements HttpPostActionInterface
         parent::__construct($context);
     }
 
+    /**
+     * Run the action.
+     *
+     * @return Redirect
+     */
     public function execute(): Redirect
     {
         $this->settings->deleteSecret();

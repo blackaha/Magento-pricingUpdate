@@ -19,6 +19,11 @@ use Magento\Framework\Controller\Result\RawFactory;
  */
 class Verify implements HttpGetActionInterface
 {
+    /**
+     * @param RequestInterface $request
+     * @param RawFactory $rawFactory
+     * @param Connector $connector
+     */
     public function __construct(
         private readonly RequestInterface $request,
         private readonly RawFactory $rawFactory,
@@ -26,8 +31,14 @@ class Verify implements HttpGetActionInterface
     ) {
     }
 
+    /**
+     * Answer the challenge with its proof, or 404.
+     *
+     * @return Raw
+     */
     public function execute(): Raw
     {
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction -- nothing printed may corrupt the JSON answer
         ob_start();
         $level = ob_get_level();
 
@@ -51,7 +62,9 @@ class Verify implements HttpGetActionInterface
 
         if (null === $proof) {
             $result->setHttpResponseCode(404);
-            $result->setContents('{"code":"not_found","message":"No route was found matching the URL and request method."}');
+            $result->setContents(
+                '{"code":"not_found","message":"No route was found matching the URL and request method."}'
+            );
 
             return $result;
         }

@@ -1,6 +1,6 @@
 <?php
 /**
- * The Pricing Updater admin page.
+ * The Dynamic Pricing admin page.
  */
 declare(strict_types=1);
 
@@ -27,8 +27,21 @@ class Connection extends Template
      */
     protected $_template = 'BlackAha_DynamicPricing::connection.phtml';
 
+    /**
+     * @var array|null Price scope, resolved once per request.
+     */
     private ?array $scope = null;
 
+    /**
+     * @param Context $context
+     * @param Settings $settings
+     * @param Connector $connector
+     * @param Ledger $ledger
+     * @param PriceScope $priceScope
+     * @param Urls $urls
+     * @param PriceCurrencyInterface $priceCurrency
+     * @param array $data
+     */
     public function __construct(
         Context $context,
         private readonly Settings $settings,
@@ -43,8 +56,11 @@ class Connection extends Template
     }
 
     /**
-     * One of: disconnected, configured (a secret is stored, no signed request
-     * received yet), connected.
+     * State of the connection: disconnected, configured or connected.
+     *
+     * "configured" means a secret is stored but no signed request was received yet.
+     *
+     * @return string
      */
     public function getState(): string
     {
@@ -55,32 +71,60 @@ class Connection extends Template
         return $this->settings->isVerified() ? 'connected' : 'configured';
     }
 
+    /**
+     * Stored state of the connection.
+     *
+     * @return array
+     */
     public function getConnection(): array
     {
         return $this->settings->getConnection();
     }
 
+    /**
+     * Whether a signing secret is stored.
+     *
+     * @return bool
+     */
     public function hasSecret(): bool
     {
         return '' !== $this->settings->getSecret();
     }
 
+    /**
+     * Name of the pricing service, as shown to the administrator.
+     *
+     * @return string
+     */
     public function getServiceName(): string
     {
         return Settings::SERVICE_NAME;
     }
 
+    /**
+     * Webhook URL to paste into the pricing service.
+     *
+     * @return string
+     */
     public function getWebhookUrl(): string
     {
         return $this->urls->webhookUrl($this->settings->getWebhookSlug());
     }
 
+    /**
+     * Why this store cannot be connected in one click, or null when it can.
+     *
+     * @return string|null
+     */
     public function getSiteProblem(): ?string
     {
         return $this->connector->siteProblem();
     }
 
     /**
+     * Scope prices are written to.
+     *
+     * @return array
      * @see PriceScope::resolve()
      */
     public function getScope(): array
@@ -90,6 +134,8 @@ class Connection extends Template
 
     /**
      * Address of the store connection settings on the pricing service, '' when unknown.
+     *
+     * @return string
      */
     public function getServiceSettingsUrl(): string
     {
@@ -100,6 +146,8 @@ class Connection extends Template
 
     /**
      * Address of the manual store connection setup on the pricing service, '' when unknown.
+     *
+     * @return string
      */
     public function getManualUrl(): string
     {
@@ -108,11 +156,22 @@ class Connection extends Template
         return '' !== $service ? $service . '/settings/pricing-rules?action=store-connection' : '';
     }
 
+    /**
+     * Admin URL of one of the module's actions.
+     *
+     * @param string $action
+     * @return string
+     */
     public function getActionUrl(string $action): string
     {
         return $this->getUrl('dynamicpricing/connection/' . $action);
     }
 
+    /**
+     * Admin URL of the module's configuration section.
+     *
+     * @return string
+     */
     public function getConfigUrl(): string
     {
         return $this->getUrl('adminhtml/system_config/edit', ['section' => 'blackaha_dynamic_pricing']);
@@ -120,6 +179,8 @@ class Connection extends Template
 
     /**
      * Whether the last action was a failed or cancelled connection.
+     *
+     * @return bool
      */
     public function connectWentWrong(): bool
     {
@@ -128,6 +189,8 @@ class Connection extends Template
 
     /**
      * The outcome of the last action: [type, message], or null.
+     *
+     * @return array|null
      */
     public function getNotice(): ?array
     {
@@ -139,7 +202,9 @@ class Connection extends Template
             'disconnected' => ['success', __('Disconnected. The store no longer accepts price updates.')],
             'invalid' => [
                 'error',
-                __('That does not look like a signing secret. Paste it exactly as it was shown to you, without spaces.'),
+                __(
+                    'That does not look like a signing secret. Paste it exactly as it was shown to you, without spaces.'
+                ),
             ],
             'connect_failed' => [
                 'error',
@@ -150,6 +215,11 @@ class Connection extends Template
         };
     }
 
+    /**
+     * Notice key passed back to the page.
+     *
+     * @return string
+     */
     private function noticeKey(): string
     {
         return (string) $this->getRequest()->getParam('dynamic_pricing_notice');
@@ -157,6 +227,9 @@ class Connection extends Template
 
     /**
      * A Unix time in the admin's locale and the store's timezone.
+     *
+     * @param int $timestamp
+     * @return string
      */
     public function formatTimestamp(int $timestamp): string
     {
@@ -169,6 +242,9 @@ class Connection extends Template
 
     /**
      * A UTC "Y-m-d H:i:s" value of the ledger, formatted like formatTimestamp().
+     *
+     * @param string $datetime
+     * @return string
      */
     public function formatUtc(string $datetime): string
     {
@@ -177,6 +253,12 @@ class Connection extends Template
         return false === $time ? $datetime : $this->formatTimestamp($time);
     }
 
+    /**
+     * A price in the currency prices are written in.
+     *
+     * @param float $amount
+     * @return string
+     */
     public function formatPrice(float $amount): string
     {
         return $this->priceCurrency->format(
@@ -189,6 +271,8 @@ class Connection extends Template
     }
 
     /**
+     * The latest results, newest first.
+     *
      * @return array[]
      */
     public function getRecent(): array
@@ -200,6 +284,12 @@ class Connection extends Template
         }
     }
 
+    /**
+     * Whether a result was applied.
+     *
+     * @param array $row
+     * @return bool
+     */
     public function isApplied(array $row): bool
     {
         return Protocol::STATUS_APPLIED === $row['status'];
@@ -209,6 +299,7 @@ class Connection extends Template
      * Edit link of the product a result refers to, '' when there is none.
      *
      * @param string $reference Reference stored with the result, "m2:<id>".
+     * @return string
      */
     public function getProductEditUrl(string $reference): string
     {

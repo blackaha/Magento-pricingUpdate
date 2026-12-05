@@ -11,6 +11,9 @@ interface NonceRegistryInterface
     /**
      * Records a nonce. Returns false when it was already seen.
      *
+     * @param string $nonce
+     * @param int $now
+     * @return bool
      * @throws \BlackAha\DynamicPricing\Exception\HttpException On storage failure.
      */
     public function rememberNonce(string $nonce, int $now): bool;

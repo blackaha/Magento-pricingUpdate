@@ -26,11 +26,21 @@ class HttpException extends \Exception
         parent::__construct($message);
     }
 
+    /**
+     * HTTP status to answer with.
+     *
+     * @return int
+     */
     public function getStatus(): int
     {
         return $this->status;
     }
 
+    /**
+     * Machine-readable code.
+     *
+     * @return string
+     */
     public function getErrorCode(): string
     {
         return $this->errorCode;

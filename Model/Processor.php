@@ -14,6 +14,14 @@ use Magento\Catalog\Model\Product;
  */
 class Processor
 {
+    /**
+     * Constructor.
+     *
+     * @param Ledger $ledger
+     * @param Resolver $resolver
+     * @param Writer $writer
+     * @param PriceScope $priceScope
+     */
     public function __construct(
         private readonly Ledger $ledger,
         private readonly Resolver $resolver,
@@ -54,7 +62,11 @@ class Processor
             }
 
             if (!$this->ledger->acquireLock($updateId)) {
-                throw new HttpException(503, 'update_in_progress', 'This update is being processed by another request.');
+                throw new HttpException(
+                    503,
+                    'update_in_progress',
+                    'This update is being processed by another request.'
+                );
             }
 
             try {
@@ -62,6 +74,7 @@ class Processor
                 $result = $this->ledger->getResult($updateId);
 
                 if (null === $result) {
+                    // phpcs:ignore Magento2.Performance.ForeachArrayMerge -- two small arrays per item, not an accumulation
                     $result = array_merge(['update_id' => $updateId], $this->limit($this->apply($item, $scope)));
                     $this->ledger->saveResult($updateId, $request['batch_id'], (string) $item['sku'], $result);
                 }
@@ -78,6 +91,8 @@ class Processor
     /**
      * Applies one item.
      *
+     * @param array $item
+     * @param array $scope
      * @return array Applied or failed result.
      */
     private function apply(array $item, array $scope): array
@@ -105,6 +120,9 @@ class Processor
 
     /**
      * Keeps the free-text fields within the lengths the protocol allows.
+     *
+     * @param array $result
+     * @return array
      */
     private function limit(array $result): array
     {

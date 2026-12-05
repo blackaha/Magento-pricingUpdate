@@ -1,8 +1,16 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+<!--
+/**
+ * Copyright © BlackAha. All rights reserved.
+ * See LICENSE.txt (OSL-3.0) and LICENSE_AFL.txt (AFL-3.0).
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
         <blackaha_dynamic_pricing>
             <general>
+                <!-- 0 = not chosen; with a single website that website is used. -->
                 <website_id>0</website_id>
                 <ledger_retention_days>30</ledger_retention_days>
             </general>

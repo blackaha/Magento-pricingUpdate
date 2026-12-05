@@ -11,11 +11,21 @@ use Magento\Store\Model\StoreManagerInterface;
  */
 class Website implements OptionSourceInterface
 {
+    /**
+     * Constructor.
+     *
+     * @param StoreManagerInterface $storeManager
+     */
     public function __construct(
         private readonly StoreManagerInterface $storeManager
     ) {
     }
 
+    /**
+     * Options for the website field.
+     *
+     * @return array
+     */
     public function toOptionArray(): array
     {
         $options = [['value' => 0, 'label' => __('-- Not chosen --')]];

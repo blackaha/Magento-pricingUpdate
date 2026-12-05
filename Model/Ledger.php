@@ -25,6 +25,12 @@ class Ledger implements NonceRegistryInterface
     /** Seconds a nonce is kept, comfortably above the required minimum. */
     public const NONCE_RETENTION = 3600;
 
+    /**
+     * Constructor.
+     *
+     * @param ResourceConnection $resource
+     * @param LockManagerInterface $locks
+     */
     public function __construct(
         private readonly ResourceConnection $resource,
         private readonly LockManagerInterface $locks
@@ -34,6 +40,8 @@ class Ledger implements NonceRegistryInterface
     /**
      * The recorded result of an update, or null when it was never concluded.
      *
+     * @param string $updateId
+     * @return array|null
      * @throws HttpException On database failure.
      */
     public function getResult(string $updateId): ?array
@@ -66,7 +74,11 @@ class Ledger implements NonceRegistryInterface
     /**
      * Records the final result of an update.
      *
+     * @param string $updateId
+     * @param string $batchId
+     * @param string $sku
      * @param array $result Result, as built by Protocol::applied() or Protocol::failed().
+     * @return void
      * @throws HttpException On database failure.
      */
     public function saveResult(string $updateId, string $batchId, string $sku, array $result): void
@@ -114,8 +126,12 @@ class Ledger implements NonceRegistryInterface
     }
 
     /**
-     * Takes the lock of an update without waiting. Returns false when another
-     * request holds it.
+     * Takes the lock of an update without waiting.
+     *
+     * Returns false when another request holds it.
+     *
+     * @param string $updateId
+     * @return bool
      */
     public function acquireLock(string $updateId): bool
     {
@@ -126,10 +142,17 @@ class Ledger implements NonceRegistryInterface
         }
     }
 
+    /**
+     * Releases the lock of an update.
+     *
+     * @param string $updateId
+     * @return void
+     */
     public function releaseLock(string $updateId): void
     {
         try {
             $this->locks->unlock($this->lockName($updateId));
+        // phpcs:ignore Magento2.CodeAnalysis.EmptyBlock -- a failed unlock is harmless: the lock ends with the connection.
         } catch (\Throwable $e) {
             // The lock ends with the connection anyway.
         }
@@ -137,6 +160,9 @@ class Ledger implements NonceRegistryInterface
 
     /**
      * Lock name: unique to the update; the lock manager adds the installation prefix.
+     *
+     * @param string $updateId
+     * @return string
      */
     private function lockName(string $updateId): string
     {
@@ -146,6 +172,7 @@ class Ledger implements NonceRegistryInterface
     /**
      * The most recent recorded results, newest first.
      *
+     * @param int $limit
      * @return array[]
      */
     public function recent(int $limit): array
@@ -167,6 +194,7 @@ class Ledger implements NonceRegistryInterface
      * Deletes results and nonces that are no longer needed.
      *
      * @param int $days Days recorded results are kept, at least 1.
+     * @return void
      */
     public function cleanup(int $days): void
     {
@@ -183,6 +211,11 @@ class Ledger implements NonceRegistryInterface
         );
     }
 
+    /**
+     * The database connection.
+     *
+     * @return AdapterInterface
+     */
     private function connection(): AdapterInterface
     {
         return $this->resource->getConnection();

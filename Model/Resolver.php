@@ -25,6 +25,12 @@ class Resolver
         'downloadable',
     ];
 
+    /**
+     * Constructor.
+     *
+     * @param ResourceConnection $resource
+     * @param ProductRepositoryInterface $productRepository
+     */
     public function __construct(
         private readonly ResourceConnection $resource,
         private readonly ProductRepositoryInterface $productRepository
@@ -68,6 +74,7 @@ class Resolver
         if ($count > 1) {
             return Protocol::failed(
                 (string) __(
+                    // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
                     'SKU "%1" is used by %2 products in the store. It must identify exactly one, so the price was not changed.',
                     $sku,
                     $count
@@ -91,6 +98,7 @@ class Resolver
         if (in_array($type, ['configurable', 'bundle', 'grouped'], true)) {
             return Protocol::failed(
                 (string) __(
+                    // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
                     'SKU "%1" belongs to a %2 product, which has no price of its own. Use the SKU of one of its simple products.',
                     $sku,
                     $type
@@ -102,6 +110,7 @@ class Resolver
         if (!in_array($type, self::PRICED_TYPES, true)) {
             return Protocol::failed(
                 (string) __(
+                    // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
                     'The product with SKU "%1" is of type "%2". Only simple, virtual and downloadable products can be updated.',
                     $sku,
                     $type

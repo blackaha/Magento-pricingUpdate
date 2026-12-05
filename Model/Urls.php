@@ -29,6 +29,10 @@ class Urls
         '.localhost', '.local', '.internal', '.lan', '.home.arpa', '.test', '.invalid', '.example',
     ];
 
+    /**
+     * @param StoreManagerInterface $storeManager
+     * @param State $appState
+     */
     public function __construct(
         private readonly StoreManagerInterface $storeManager,
         private readonly State $appState
@@ -37,30 +41,52 @@ class Urls
 
     /**
      * The address the site is served on, without a trailing slash.
+     *
+     * @return string
      */
     public function siteUrl(): string
     {
         return rtrim((string) $this->defaultStore()->getBaseUrl(UrlInterface::URL_TYPE_WEB, true), '/');
     }
 
+    /**
+     * The webhook URL for a slug.
+     *
+     * @param string $slug
+     * @return string
+     */
     public function webhookUrl(string $slug): string
     {
         return $this->linkBase() . self::ROUTE_WEBHOOK . $slug;
     }
 
+    /**
+     * The URL the pricing service calls to verify a connection attempt.
+     *
+     * @return string
+     */
     public function verifyUrl(): string
     {
         return $this->linkBase() . self::ROUTE_VERIFY;
     }
 
+    /**
+     * The URL the browser returns to after the pricing service.
+     *
+     * @return string
+     */
     public function callbackUrl(): string
     {
         return $this->linkBase() . self::ROUTE_CALLBACK;
     }
 
     /**
-     * Whether the site can be connected: a public HTTPS address, with every endpoint
-     * on that same host. Returns the problem to show, or null when there is none.
+     * Whether the site can be connected.
+     *
+     * The site needs a public HTTPS address, with every endpoint on that same host.
+     * Returns the problem to show, or null when there is none.
+     *
+     * @return string|null
      */
     public function siteProblem(): ?string
     {
@@ -71,6 +97,7 @@ class Urls
         }
 
         if (!$this->isLocalEnvironment()) {
+            // phpcs:ignore Magento2.Functions.DiscouragedFunction -- only splits an already validated origin
             $parts = parse_url($site);
 
             if ('https' !== $parts['scheme'] || !$this->isPublicHost($parts['host'])) {
@@ -78,7 +105,11 @@ class Urls
             }
         }
 
-        $endpoints = [$this->callbackUrl(), $this->verifyUrl(), $this->webhookUrl(str_repeat('x', Settings::SLUG_LENGTH))];
+        $endpoints = [
+            $this->callbackUrl(),
+            $this->verifyUrl(),
+            $this->webhookUrl(str_repeat('x', Settings::SLUG_LENGTH)),
+        ];
         foreach ($endpoints as $url) {
             if ($this->origin($url) !== $site) {
                 return 'site_hosts_differ';
@@ -90,9 +121,13 @@ class Urls
 
     /**
      * Scheme, lowercase host and port of a URL, or null when it has none.
+     *
+     * @param string $url
+     * @return string|null
      */
     public function origin(string $url): ?string
     {
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction -- plain URL parsing, no file or network access
         $parts = parse_url($url);
 
         if (!is_array($parts)
@@ -107,8 +142,12 @@ class Urls
     }
 
     /**
-     * Whether the host is a public domain name: no IP address, no single-label or
-     * reserved internal name.
+     * Whether the host is a public domain name.
+     *
+     * No IP address, no single-label or reserved internal name.
+     *
+     * @param string $host
+     * @return bool
      */
     public function isPublicHost(string $host): bool
     {
@@ -128,19 +167,32 @@ class Urls
     }
 
     /**
-     * Whether Magento runs in developer mode, where plain HTTP and internal
-     * addresses are allowed for testing.
+     * Whether Magento runs in developer mode.
+     *
+     * In developer mode plain HTTP and internal addresses are allowed for testing.
+     *
+     * @return bool
      */
     public function isLocalEnvironment(): bool
     {
         return State::MODE_DEVELOPER === $this->appState->getMode();
     }
 
+    /**
+     * The secure link URL of the default store view, with a trailing slash.
+     *
+     * @return string
+     */
     private function linkBase(): string
     {
         return rtrim((string) $this->defaultStore()->getBaseUrl(UrlInterface::URL_TYPE_LINK, true), '/') . '/';
     }
 
+    /**
+     * The default store view.
+     *
+     * @return \Magento\Store\Model\Store
+     */
     private function defaultStore(): \Magento\Store\Model\Store
     {
         return $this->storeManager->getDefaultStoreView() ?? $this->storeManager->getStore();

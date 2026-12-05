@@ -1,21 +1,38 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+<!--
+/**
+ * Copyright © BlackAha. All rights reserved.
+ * See LICENSE.txt (OSL-3.0) and LICENSE_AFL.txt (AFL-3.0).
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
-        <section id="blackaha_dynamic_pricing" translate="label" sortOrder="900" showInDefault="1" showInWebsite="0" showInStore="0">
-            <label>BlackAha Pricing Updater</label>
-            <tab>catalog</tab>
+        <tab id="blackaha" translate="label" sortOrder="400">
+            <label>BlackAha</label>
+        </tab>
+        <section id="blackaha_dynamic_pricing" translate="label" sortOrder="10"
+                 showInDefault="1" showInWebsite="0" showInStore="0">
+            <class>separator-top</class>
+            <label>Dynamic Pricing</label>
+            <tab>blackaha</tab>
             <resource>BlackAha_DynamicPricing::config</resource>
             <group id="general" translate="label comment" sortOrder="10" showInDefault="1">
                 <label>Price updates</label>
-                <comment>The connection itself is managed in Catalog > Pricing Updater.</comment>
-                <field id="website_id" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                <comment>The connection itself is managed in Catalog > Dynamic Pricing.</comment>
+                <field id="website_id" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" canRestore="1">
                     <label>Website for price updates</label>
-                    <comment>Used only when Catalog > Price > Catalog Price Scope is "Website". Prices are written to this one website, never to all websites at once. With a single website it is used automatically.</comment>
+                    <comment><![CDATA[Used only when Catalog > Price > Catalog Price Scope is "Website".
+Prices are written to this one website, never to all websites at once.
+With a single website it is used automatically.]]></comment>
                     <source_model>BlackAha\DynamicPricing\Model\Config\Source\Website</source_model>
                 </field>
-                <field id="ledger_retention_days" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                <field id="ledger_retention_days" translate="label comment" type="text" sortOrder="20"
+                       showInDefault="1" canRestore="1">
                     <label>Keep results for (days)</label>
-                    <comment>A repeated update is answered from these results instead of being applied again. At least 1.</comment>
+                    <comment><![CDATA[A repeated update is answered from these results instead of being applied again.
+At least 1.]]></comment>
                     <validate>required-entry validate-digits validate-greater-than-zero</validate>
                 </field>
             </group>

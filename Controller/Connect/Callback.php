@@ -29,6 +29,14 @@ use Psr\Log\LoggerInterface;
  */
 class Callback implements HttpGetActionInterface
 {
+    /**
+     * @param RequestInterface $request
+     * @param RawFactory $rawFactory
+     * @param Connector $connector
+     * @param Settings $settings
+     * @param Escaper $escaper
+     * @param LoggerInterface $logger
+     */
     public function __construct(
         private readonly RequestInterface $request,
         private readonly RawFactory $rawFactory,
@@ -39,6 +47,11 @@ class Callback implements HttpGetActionInterface
     ) {
     }
 
+    /**
+     * Complete or decline the attempt, then send the browser to the admin page.
+     *
+     * @return Raw
+     */
     public function execute(): Raw
     {
         $connectId = (string) $this->request->getParam('connect_id');
@@ -83,6 +96,10 @@ class Callback implements HttpGetActionInterface
 
     /**
      * The small page that takes the browser to the admin page.
+     *
+     * @param string $url
+     * @param array $notice
+     * @return Raw
      */
     private function bounce(string $url, array $notice): Raw
     {
@@ -96,9 +113,11 @@ class Callback implements HttpGetActionInterface
         if ('' === $url) {
             $result->setContents(
                 '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>'
-                . $this->escaper->escapeHtml(__('Pricing Updater'))
+                . $this->escaper->escapeHtml(__('Dynamic Pricing'))
                 . '</title></head><body><p>'
-                . $this->escaper->escapeHtml(__('Open Catalog > Pricing Updater in the Magento admin to see the result.'))
+                . $this->escaper->escapeHtml(
+                    __('Open Catalog > Dynamic Pricing in the Magento admin to see the result.')
+                )
                 . '</p></body></html>'
             );
 
@@ -116,7 +135,10 @@ class Callback implements HttpGetActionInterface
                 . '<body><p><a href="%1$s">%2$s</a></p><script>window.location.replace(%3$s);</script></body></html>',
                 $this->escaper->escapeUrl($url),
                 $this->escaper->escapeHtml(__('Continue')),
-                (string) json_encode($url, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+                (string) json_encode(
+                    $url,
+                    JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                )
             )
         );
 

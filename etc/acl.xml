@@ -1,15 +1,26 @@
 <?xml version="1.0"?>
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+<!--
+/**
+ * Copyright © BlackAha. All rights reserved.
+ * See LICENSE.txt (OSL-3.0) and LICENSE_AFL.txt (AFL-3.0).
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
     <acl>
         <resources>
             <resource id="Magento_Backend::admin">
                 <resource id="Magento_Catalog::catalog">
-                    <resource id="BlackAha_DynamicPricing::manage" title="Pricing Updater" translate="title" sortOrder="100"/>
+                    <!-- Catalog > Dynamic Pricing: connection page. -->
+                    <resource id="BlackAha_DynamicPricing::manage" title="Dynamic Pricing"
+                              translate="title" sortOrder="100"/>
                 </resource>
                 <resource id="Magento_Backend::stores">
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">
-                            <resource id="BlackAha_DynamicPricing::config" title="Pricing Updater" translate="title" sortOrder="100"/>
+                            <!-- Stores > Configuration > BlackAha > Dynamic Pricing. -->
+                            <resource id="BlackAha_DynamicPricing::config" title="BlackAha Dynamic Pricing"
+                                      translate="title" sortOrder="100"/>
                         </resource>
                     </resource>
                 </resource>

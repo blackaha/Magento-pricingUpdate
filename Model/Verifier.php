@@ -15,6 +15,11 @@ use BlackAha\DynamicPricing\Exception\HttpException;
  */
 class Verifier
 {
+    /**
+     * Constructor.
+     *
+     * @param NonceRegistryInterface $nonces
+     */
     public function __construct(
         private readonly NonceRegistryInterface $nonces
     ) {
@@ -104,6 +109,11 @@ class Verifier
     /**
      * Validates the body. Unknown fields are ignored; missing or mistyped ones are rejected.
      *
+     * @param string $body
+     * @param string $batchId
+     * @param string $nonce
+     * @param int $timestamp
+     * @return array
      * @throws HttpException When the body is not acceptable.
      */
     private function parseBody(string $body, string $batchId, string $nonce, int $timestamp): array
@@ -168,6 +178,7 @@ class Verifier
     /**
      * Validates one item.
      *
+     * @param mixed $item
      * @return array{update_id: string, sku: ?string, target_price: int|float, currency: ?string}
      * @throws HttpException When the item is not acceptable.
      */
@@ -218,12 +229,21 @@ class Verifier
 
     /**
      * Whether the value is a finite JSON number.
+     *
+     * @param mixed $value
+     * @return bool
      */
     private function isNumber(mixed $value): bool
     {
         return is_int($value) || (is_float($value) && is_finite($value));
     }
 
+    /**
+     * The exception for a body that is not acceptable.
+     *
+     * @param string $message
+     * @return HttpException
+     */
     private function invalidBody(string $message): HttpException
     {
         return new HttpException(400, 'invalid_body', $message);

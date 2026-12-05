@@ -37,6 +37,13 @@ class Connector
     /** Largest answer accepted from the pricing service, in bytes. */
     private const MAX_RESPONSE_BYTES = 65536;
 
+    /**
+     * @param Settings $settings
+     * @param Urls $urls
+     * @param CacheInterface $cache
+     * @param CurlFactory $curlFactory
+     * @param LoggerInterface $logger
+     */
     public function __construct(
         private readonly Settings $settings,
         private readonly Urls $urls,
@@ -49,12 +56,14 @@ class Connector
     /**
      * The pricing service base URL as an origin: https, host, optional port, no path.
      *
+     * @return string
      * @throws ConnectException When the configured address is not one.
      */
     public function serviceOrigin(): string
     {
         $url = $this->settings->getServiceUrl();
         $origin = $this->urls->origin($url);
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction -- plain URL parsing, no file or network access
         $parts = parse_url($url);
         $path = is_array($parts) ? ($parts['path'] ?? '') : '';
 
@@ -76,6 +85,8 @@ class Connector
 
     /**
      * The pricing service origin, or '' when it is misconfigured.
+     *
+     * @return string
      */
     public function serviceOriginOrEmpty(): string
     {
@@ -96,6 +107,7 @@ class Connector
         return match ($this->urls->siteProblem()) {
             null => null,
             'site_hosts_differ' => (string) __(
+                // phpcs:ignore Generic.Files.LineLength -- translatable phrase kept whole
                 'The base URL and the base link URL of the default store view use different domains or protocols. Set both secure URLs to the same HTTPS address, then try again.'
             ),
             default => $this->siteNotPublicMessage(),
@@ -103,11 +115,11 @@ class Connector
     }
 
     /**
-     * Opens a connection attempt and returns the URL the administrator must be sent
-     * to in order to approve it.
+     * Opens a connection attempt and returns the URL the administrator must open to approve it.
      *
      * @param int $userId Administrator starting the attempt.
      * @param string $returnUrl Admin page the browser comes back to.
+     * @return string
      * @throws ConnectException When the attempt cannot be opened.
      */
     public function start(int $userId, string $returnUrl): string
@@ -176,9 +188,15 @@ class Connector
     }
 
     /**
-     * Finishes an approved attempt: exchanges the approval for the signing secret
-     * and stores the new connection, under a new webhook URL.
+     * Finishes an approved attempt.
      *
+     * Exchanges the approval for the signing secret and stores the new connection,
+     * under a new webhook URL.
+     *
+     * @param string $connectId
+     * @param string $state
+     * @param string $code
+     * @return void
      * @throws ConnectException When the connection cannot be completed.
      */
     public function complete(string $connectId, string $state, string $code): void
@@ -196,7 +214,10 @@ class Connector
         }
 
         if (!Protocol::isConnectCode($code)) {
-            throw new ConnectException('bad_code', (string) __('The approval received is not valid. Please start again.'));
+            throw new ConnectException(
+                'bad_code',
+                (string) __('The approval received is not valid. Please start again.')
+            );
         }
 
         $slug = $this->settings->generateSlug();
@@ -213,9 +234,13 @@ class Connector
     }
 
     /**
-     * Ends an attempt the administrator declined on the pricing service. The
-     * request must carry the attempt's state, so that nobody else can cancel it.
+     * Ends an attempt the administrator declined on the pricing service.
      *
+     * The request must carry the attempt's state, so that nobody else can cancel it.
+     *
+     * @param string $connectId
+     * @param string $state
+     * @return void
      * @throws ConnectException When the attempt is unknown or not this browser's.
      */
     public function decline(string $connectId, string $state): void
@@ -225,6 +250,9 @@ class Connector
 
     /**
      * Forgets the administrator's pending attempt, if any.
+     *
+     * @param int $userId
+     * @return void
      */
     public function cancel(int $userId): void
     {
@@ -240,6 +268,9 @@ class Connector
 
     /**
      * The admin page an attempt returns to, '' when the attempt is unknown.
+     *
+     * @param string $connectId
+     * @return string
      */
     public function returnUrl(string $connectId): string
     {
@@ -249,8 +280,13 @@ class Connector
     }
 
     /**
-     * The proof answering the pricing service's check, or null when no attempt with
-     * this id is pending.
+     * The proof answering the pricing service's check.
+     *
+     * Null when no attempt with this id is pending.
+     *
+     * @param string $connectId
+     * @param string $challenge
+     * @return string|null
      */
     public function proof(string $connectId, string $challenge): ?string
     {
@@ -264,9 +300,13 @@ class Connector
     }
 
     /**
-     * Keeps an error message for the settings page and returns the id that points
-     * to it. The message is stored under a random id, as the browser may not be
-     * logged in when the error happens.
+     * Keeps an error message for the settings page and returns the id that points to it.
+     *
+     * The message is stored under a random id, as the browser may not be logged in
+     * when the error happens.
+     *
+     * @param string $message
+     * @return string
      */
     public function rememberError(string $message): string
     {
@@ -278,6 +318,9 @@ class Connector
 
     /**
      * Returns and forgets a kept error message, '' when there is none.
+     *
+     * @param string $id
+     * @return string
      */
     public function takeError(string $id): string
     {
@@ -293,6 +336,9 @@ class Connector
 
     /**
      * Whether the URL is on the pricing service.
+     *
+     * @param string $url
+     * @return bool
      */
     public function isServiceUrl(string $url): bool
     {
@@ -302,8 +348,13 @@ class Connector
     }
 
     /**
-     * The approval link: the address given by the service, unchanged, followed by
-     * a fresh timestamp, the attempt's state and their signature.
+     * The approval link.
+     *
+     * The address given by the service, unchanged, followed by a fresh timestamp,
+     * the attempt's state and their signature.
+     *
+     * @param array $attempt
+     * @return string
      */
     private function consentLink(array $attempt): string
     {
@@ -319,6 +370,9 @@ class Connector
 
     /**
      * The pending attempt with this id, or null.
+     *
+     * @param string $connectId
+     * @return array|null
      */
     private function attempt(string $connectId): ?array
     {
@@ -348,6 +402,9 @@ class Connector
     /**
      * The pending attempt, provided the request carries its state.
      *
+     * @param string $connectId
+     * @param string $state
+     * @return array
      * @throws ConnectException When the attempt is unknown or the state differs.
      */
     private function ownedAttempt(string $connectId, string $state): array
@@ -355,12 +412,16 @@ class Connector
         $attempt = $this->attempt($connectId);
 
         if (null === $attempt) {
-            throw new ConnectException('expired', (string) __('The connection request expired. Please start again.'));
+            throw new ConnectException(
+                'expired',
+                (string) __('The connection request expired. Please start again.')
+            );
         }
 
         if (!hash_equals($attempt['state'], $state)) {
             throw new ConnectException(
                 'state_mismatch',
+                // phpcs:ignore Generic.Files.LineLength -- translatable phrase kept whole
                 (string) __('This approval does not belong to the connection request started from this store. Please start again.')
             );
         }
@@ -370,6 +431,9 @@ class Connector
 
     /**
      * Deletes an attempt and the pointer of its administrator.
+     *
+     * @param array $attempt
+     * @return void
      */
     private function end(array $attempt): void
     {
@@ -381,6 +445,12 @@ class Connector
         }
     }
 
+    /**
+     * Cache key of an attempt.
+     *
+     * @param string $connectId
+     * @return string
+     */
     private function attemptKey(string $connectId): string
     {
         return self::CACHE_ATTEMPT . hash('sha256', $connectId);
@@ -389,6 +459,9 @@ class Connector
     /**
      * Exchanges the approval for the connection's signing secret.
      *
+     * @param array $attempt
+     * @param string $code
+     * @param string $webhookUrl
      * @return array{signing_secret: string, workspace_id: string, clock_offset: int}
      * @throws ConnectException When the exchange fails.
      */
@@ -428,13 +501,18 @@ class Connector
                     throw $this->unexpectedAnswer('token');
                 }
 
-                // How far this server's clock is from the service's, so webhook timestamps can be read on the service's clock.
-                $serverTime = isset($data['server_time']) && is_int($data['server_time']) ? $data['server_time'] : null;
+                // How far this server's clock is from the service's, so webhook timestamps
+                // can be read on the service's clock.
+                $serverTime = isset($data['server_time']) && is_int($data['server_time'])
+                    ? $data['server_time']
+                    : null;
 
                 return [
                     'signing_secret' => $secret,
                     'workspace_id' => $workspaceId,
-                    'clock_offset' => $this->settings->boundClockOffset(null === $serverTime ? 0 : time() - $serverTime),
+                    'clock_offset' => $this->settings->boundClockOffset(
+                        null === $serverTime ? 0 : time() - $serverTime
+                    ),
                 ];
             }
 
@@ -452,6 +530,11 @@ class Connector
     /**
      * Sends JSON to the pricing service, from the server.
      *
+     * @param string $service
+     * @param string $call
+     * @param string $path
+     * @param array $body
+     * @param array $headers
      * @return array{0: int, 1: array}
      * @throws ConnectException When the service cannot be reached.
      */
@@ -496,8 +579,15 @@ class Connector
     }
 
     /**
-     * Turns an error answer into a message the administrator can act on, and logs
-     * the error code (never a secret) for support.
+     * Turns an error answer into a message the administrator can act on.
+     *
+     * Logs the error code (never a secret) for support.
+     *
+     * @param string $call
+     * @param int $status
+     * @param array $data
+     * @param string $connectId
+     * @return ConnectException
      */
     private function serviceError(string $call, int $status, array $data, string $connectId = ''): ConnectException
     {
@@ -510,13 +600,16 @@ class Connector
 
         $message = match ($code) {
             'clock_out_of_range' => __(
+                // phpcs:ignore Generic.Files.LineLength -- translatable phrase kept whole
                 'Your server clock is more than a day off, so the connection was refused. Ask your host to correct the server clock, or connect manually.'
             ),
             'url_not_on_site', 'webhook_not_on_site' => __(
+                // phpcs:ignore Generic.Files.LineLength -- translatable phrase kept whole
                 'This store\'s addresses were not accepted (%1). Set the secure base URL and base link URL of the default store view to the same HTTPS address, then try again.',
                 $code
             ),
             'invalid_signature', 'invalid_timestamp' => __(
+                // phpcs:ignore Generic.Files.LineLength -- translatable phrase kept whole
                 'The connection request did not pass a security check (%1). Please start again; if it keeps happening, connect manually and contact support.',
                 $code
             ),
@@ -531,7 +624,10 @@ class Connector
             ),
             'invalid_grant' => __('The approval expired or was already used. Please start again.'),
             'plan_not_included' => __('Your plan does not include automatic price updates.'),
-            default => __('The connection could not be completed (%1). Please start again, or connect manually.', $code),
+            default => __(
+                'The connection could not be completed (%1). Please start again, or connect manually.',
+                $code
+            ),
         };
 
         return new ConnectException($code, (string) $message);
@@ -539,6 +635,9 @@ class Connector
 
     /**
      * An answer of the right status but the wrong shape.
+     *
+     * @param string $call
+     * @return ConnectException
      */
     private function unexpectedAnswer(string $call): ConnectException
     {
@@ -550,16 +649,35 @@ class Connector
         );
     }
 
+    /**
+     * Message shown when the store is not on a public HTTPS address.
+     *
+     * @return string
+     */
     private function siteNotPublicMessage(): string
     {
         return (string) __('Your store must use HTTPS on a public domain to connect.');
     }
 
+    /**
+     * Stores a value in the cache, JSON-encoded.
+     *
+     * @param string $key
+     * @param mixed $value
+     * @param int $lifetime
+     * @return void
+     */
     private function save(string $key, mixed $value, int $lifetime): void
     {
         $this->cache->save((string) json_encode($value), $key, [self::CACHE_TAG], $lifetime);
     }
 
+    /**
+     * Reads a value stored by save(), null when there is none.
+     *
+     * @param string $key
+     * @return mixed
+     */
     private function load(string $key): mixed
     {
         $raw = $this->cache->load($key);
@@ -569,6 +687,9 @@ class Connector
 
     /**
      * Writes to the module log. Never a secret.
+     *
+     * @param string $message
+     * @return void
      */
     private function log(string $message): void
     {

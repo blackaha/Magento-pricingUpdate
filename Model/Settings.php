@@ -44,6 +44,13 @@ class Settings
 
     private const ALPHANUMERIC = Random::CHARS_LOWERS . Random::CHARS_UPPERS . Random::CHARS_DIGITS;
 
+    /**
+     * @param FlagManager $flags
+     * @param EncryptorInterface $encryptor
+     * @param Random $random
+     * @param ScopeConfigInterface $scopeConfig
+     * @param DeploymentConfig $deploymentConfig
+     */
     public function __construct(
         private readonly FlagManager $flags,
         private readonly EncryptorInterface $encryptor,
@@ -55,6 +62,8 @@ class Settings
 
     /**
      * The signing secret, '' when none is saved.
+     *
+     * @return string
      */
     public function getSecret(): string
     {
@@ -71,6 +80,9 @@ class Settings
 
     /**
      * Whether the value can be a signing secret: printable, no spaces, long enough.
+     *
+     * @param string $secret
+     * @return bool
      */
     public function isValidSecret(string $secret): bool
     {
@@ -78,8 +90,12 @@ class Settings
     }
 
     /**
-     * Saves a secret entered by hand. A new secret is a new connection, so what was
-     * known about the previous one is forgotten.
+     * Saves a secret entered by hand.
+     *
+     * A new secret is a new connection, so what was known about the previous one is forgotten.
+     *
+     * @param string $secret
+     * @return void
      */
     public function saveSecret(string $secret): void
     {
@@ -88,8 +104,17 @@ class Settings
     }
 
     /**
-     * Saves a connection established through the pricing service. The slug changes
-     * with every connection, so the previous webhook URL stops answering at once.
+     * Saves a connection established through the pricing service.
+     *
+     * The slug changes with every connection, so the previous webhook URL stops answering at once.
+     *
+     * @param string $slug
+     * @param string $secret
+     * @param string $workspaceId
+     * @param string $service
+     * @param int $clockOffset
+     * @param int $now
+     * @return void
      */
     public function saveConnection(
         string $slug,
@@ -116,6 +141,8 @@ class Settings
 
     /**
      * Removes the secret; every request is refused until a new connection is made.
+     *
+     * @return void
      */
     public function deleteSecret(): void
     {
@@ -124,8 +151,11 @@ class Settings
     }
 
     /**
-     * The stored webhook slug, '' when there is none yet. Never creates one: the
-     * webhook must not invent the URL it is called on.
+     * The stored webhook slug, '' when there is none yet.
+     *
+     * Never creates one: the webhook must not invent the URL it is called on.
+     *
+     * @return string
      */
     public function getStoredSlug(): string
     {
@@ -136,6 +166,8 @@ class Settings
 
     /**
      * The webhook slug, created on first use.
+     *
+     * @return string
      */
     public function getWebhookSlug(): string
     {
@@ -149,6 +181,11 @@ class Settings
         return $slug;
     }
 
+    /**
+     * A new random webhook slug.
+     *
+     * @return string
+     */
     public function generateSlug(): string
     {
         return $this->random->getRandomString(self::SLUG_LENGTH, self::ALPHANUMERIC);
@@ -156,12 +193,21 @@ class Settings
 
     /**
      * A random alphanumeric string, for states and ids.
+     *
+     * @param int $length
+     * @return string
      */
     public function randomToken(int $length): string
     {
         return $this->random->getRandomString($length, self::ALPHANUMERIC);
     }
 
+    /**
+     * Whether the value has the form of a webhook slug.
+     *
+     * @param string $slug
+     * @return bool
+     */
     public function isValidSlug(string $slug): bool
     {
         return 1 === preg_match('/\A[A-Za-z0-9]{' . self::SLUG_LENGTH . '}\z/', $slug);
@@ -170,7 +216,8 @@ class Settings
     /**
      * State of the connection.
      *
-     * @return array{workspace_id: string, service_url: string, clock_offset: int, connected_at: int, last_test_at: int, last_update_at: int}
+     * @return array{workspace_id: string, service_url: string, clock_offset: int, connected_at: int,
+     *     last_test_at: int, last_update_at: int}
      */
     public function getConnection(): array
     {
@@ -191,6 +238,8 @@ class Settings
 
     /**
      * This server's time read on the pricing service's clock.
+     *
+     * @return int
      */
     public function serviceTime(): int
     {
@@ -199,6 +248,9 @@ class Settings
 
     /**
      * A clock offset within the accepted range; anything else counts as none.
+     *
+     * @param mixed $offset
+     * @return int
      */
     public function boundClockOffset(mixed $offset): int
     {
@@ -207,6 +259,8 @@ class Settings
 
     /**
      * Whether the connection has been confirmed by at least one genuine request.
+     *
+     * @return bool
      */
     public function isVerified(): bool
     {
@@ -216,8 +270,15 @@ class Settings
     }
 
     /**
-     * Records a genuine request: keeps the workspace_id of the first one, so that
-     * later requests must carry the same, and remembers when it came in.
+     * Records a genuine request.
+     *
+     * Keeps the workspace_id of the first one, so that later requests must carry the same,
+     * and remembers when it came in.
+     *
+     * @param string $workspaceId
+     * @param string $type
+     * @param int $now
+     * @return void
      */
     public function recordRequest(string $workspaceId, string $type, int $now): void
     {
@@ -237,8 +298,11 @@ class Settings
     }
 
     /**
-     * The admin page the browser returns to after the pricing service, remembered
-     * for when a callback arrives without a known attempt.
+     * The admin page the browser returns to after the pricing service.
+     *
+     * Remembered for when a callback arrives without a known attempt.
+     *
+     * @return string
      */
     public function getAdminPageUrl(): string
     {
@@ -247,6 +311,12 @@ class Settings
         return is_string($url) ? $url : '';
     }
 
+    /**
+     * Remembers the admin page the browser returns to.
+     *
+     * @param string $url
+     * @return void
+     */
     public function saveAdminPageUrl(string $url): void
     {
         if ($url !== $this->getAdminPageUrl()) {
@@ -256,12 +326,19 @@ class Settings
 
     /**
      * Website whose prices are updated when prices are set per website; 0 when none is chosen.
+     *
+     * @return int
      */
     public function getWebsiteId(): int
     {
         return (int) $this->scopeConfig->getValue(self::XML_PATH_WEBSITE_ID);
     }
 
+    /**
+     * Number of days results are kept, at least 1.
+     *
+     * @return int
+     */
     public function getRetentionDays(): int
     {
         return max(1, (int) ($this->scopeConfig->getValue(self::XML_PATH_RETENTION_DAYS) ?: 30));
@@ -269,6 +346,8 @@ class Settings
 
     /**
      * The pricing service base URL as configured, unvalidated.
+     *
+     * @return string
      */
     public function getServiceUrl(): string
     {

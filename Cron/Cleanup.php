@@ -11,12 +11,23 @@ use BlackAha\DynamicPricing\Model\Settings;
  */
 class Cleanup
 {
+    /**
+     * Constructor.
+     *
+     * @param Ledger $ledger
+     * @param Settings $settings
+     */
     public function __construct(
         private readonly Ledger $ledger,
         private readonly Settings $settings
     ) {
     }
 
+    /**
+     * Deletes what the retention period no longer covers.
+     *
+     * @return void
+     */
     public function execute(): void
     {
         $this->ledger->cleanup($this->settings->getRetentionDays());

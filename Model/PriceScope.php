@@ -20,6 +20,13 @@ use Magento\Store\Model\StoreManagerInterface;
  */
 class PriceScope
 {
+    /**
+     * Constructor.
+     *
+     * @param ScopeConfigInterface $scopeConfig
+     * @param StoreManagerInterface $storeManager
+     * @param Settings $settings
+     */
     public function __construct(
         private readonly ScopeConfigInterface $scopeConfig,
         private readonly StoreManagerInterface $storeManager,
@@ -30,7 +37,8 @@ class PriceScope
     /**
      * The scope prices are applied in.
      *
-     * @return array{write_store_id: int, read_store_id: int, website_id: int, website_name: string, currency: string, error: ?string}
+     * @return array{write_store_id: int, read_store_id: int, website_id: int,
+     *     website_name: string, currency: string, error: ?string}
      */
     public function resolve(): array
     {
@@ -65,7 +73,8 @@ class PriceScope
 
         if (!$website || !$store) {
             $scope['error'] = (string) __(
-                'The store sets prices per website, and no website is chosen for price updates in Stores > Configuration > Catalog > BlackAha Pricing Updater, so the price was not changed.'
+                // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
+                'The store sets prices per website, and no website is chosen for price updates in Stores > Configuration > BlackAha > Dynamic Pricing, so the price was not changed.'
             );
 
             return $scope;
@@ -80,6 +89,11 @@ class PriceScope
         return $scope;
     }
 
+    /**
+     * Whether Catalog Price Scope is set to Website.
+     *
+     * @return bool
+     */
     public function isPerWebsite(): bool
     {
         return Store::PRICE_SCOPE_WEBSITE === (int) $this->scopeConfig->getValue(Store::XML_PATH_PRICE_SCOPE);

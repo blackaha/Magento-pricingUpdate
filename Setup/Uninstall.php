@@ -11,8 +11,18 @@ use Magento\Framework\Setup\ModuleContextInterface;
 use Magento\Framework\Setup\SchemaSetupInterface;
 use Magento\Framework\Setup\UninstallInterface;
 
+/**
+ * Drops the module's tables and deletes its settings on module:uninstall.
+ */
 class Uninstall implements UninstallInterface
 {
+    /**
+     * Removes the module's tables, flags and configuration values.
+     *
+     * @param SchemaSetupInterface $setup
+     * @param ModuleContextInterface $context
+     * @return void
+     */
     public function uninstall(SchemaSetupInterface $setup, ModuleContextInterface $context): void
     {
         $setup->startSetup();

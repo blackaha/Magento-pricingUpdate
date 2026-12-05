@@ -12,10 +12,17 @@ use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Redirect;
 
+/**
+ * Manual connection: stores the signing secret shown by the pricing service.
+ */
 class SaveSecret extends Action implements HttpPostActionInterface
 {
     public const ADMIN_RESOURCE = 'BlackAha_DynamicPricing::manage';
 
+    /**
+     * @param Context $context
+     * @param Settings $settings
+     */
     public function __construct(
         Context $context,
         private readonly Settings $settings
@@ -23,6 +30,11 @@ class SaveSecret extends Action implements HttpPostActionInterface
         parent::__construct($context);
     }
 
+    /**
+     * Run the action.
+     *
+     * @return Redirect
+     */
     public function execute(): Redirect
     {
         $secret = trim((string) $this->getRequest()->getPost('dynamic_pricing_secret'));

@@ -1,6 +1,6 @@
 <?php
 /**
- * Catalog > Pricing Updater.
+ * Catalog > Dynamic Pricing.
  */
 declare(strict_types=1);
 
@@ -26,12 +26,17 @@ class Index extends Action implements HttpGetActionInterface
      */
     protected $_publicActions = ['index'];
 
+    /**
+     * Render the page.
+     *
+     * @return Page
+     */
     public function execute(): Page
     {
         /** @var Page $page */
         $page = $this->resultFactory->create(ResultFactory::TYPE_PAGE);
         $page->setActiveMenu('BlackAha_DynamicPricing::connection');
-        $page->getConfig()->getTitle()->prepend(__('Pricing Updater'));
+        $page->getConfig()->getTitle()->prepend(__('Dynamic Pricing'));
 
         return $page;
     }

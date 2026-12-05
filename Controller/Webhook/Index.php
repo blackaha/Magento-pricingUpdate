@@ -31,6 +31,14 @@ use Psr\Log\LoggerInterface;
  */
 class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwareActionInterface
 {
+    /**
+     * @param HttpRequest $request
+     * @param RawFactory $rawFactory
+     * @param Verifier $verifier
+     * @param Processor $processor
+     * @param Settings $settings
+     * @param LoggerInterface $logger
+     */
     public function __construct(
         private readonly HttpRequest $request,
         private readonly RawFactory $rawFactory,
@@ -41,6 +49,11 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwar
     ) {
     }
 
+    /**
+     * Answer a request of the pricing service.
+     *
+     * @return Raw
+     */
     public function execute(): Raw
     {
         // A different slug is a URL that does not exist for this store.
@@ -50,6 +63,7 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwar
         }
 
         // Anything printed while working (notices, output of other modules) would corrupt the signed body.
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction -- keeps stray output out of the signed body
         ob_start();
         $level = ob_get_level();
 
@@ -72,6 +86,7 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwar
     /**
      * Verifies, processes and signs the request.
      *
+     * @return Raw
      * @throws HttpException When the request must be answered with an HTTP error.
      */
     private function answer(): Raw
@@ -111,6 +126,11 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwar
 
     /**
      * A plain, unsigned HTTP error.
+     *
+     * @param int $status
+     * @param string $code
+     * @param string $message
+     * @return Raw
      */
     private function error(int $status, string $code, string $message): Raw
     {
@@ -123,6 +143,9 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwar
 
     /**
      * An answer that no cache may keep, errors included.
+     *
+     * @param int $status
+     * @return Raw
      */
     private function raw(int $status): Raw
     {
@@ -134,6 +157,12 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwar
         return $result;
     }
 
+    /**
+     * A request header, or null when it is missing.
+     *
+     * @param string $name
+     * @return string|null
+     */
     private function header(string $name): ?string
     {
         $value = $this->request->getHeader($name);
@@ -141,11 +170,23 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface, CsrfAwar
         return is_string($value) ? $value : null;
     }
 
+    /**
+     * No form key: requests are authenticated by their HMAC signature.
+     *
+     * @param RequestInterface $request
+     * @return InvalidRequestException|null
+     */
     public function createCsrfValidationException(RequestInterface $request): ?InvalidRequestException
     {
         return null;
     }
 
+    /**
+     * No form key: requests are authenticated by their HMAC signature.
+     *
+     * @param RequestInterface $request
+     * @return bool|null
+     */
     public function validateForCsrf(RequestInterface $request): ?bool
     {
         return true;

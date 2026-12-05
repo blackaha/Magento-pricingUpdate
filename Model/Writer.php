@@ -34,6 +34,17 @@ use Psr\Log\LoggerInterface;
  */
 class Writer
 {
+    /**
+     * Constructor.
+     *
+     * @param ProductRepositoryInterface $productRepository
+     * @param ProductAction $productAction
+     * @param PriceIndexer $priceIndexer
+     * @param CacheContext $cacheContext
+     * @param EventManager $eventManager
+     * @param TimezoneInterface $localeDate
+     * @param LoggerInterface $logger
+     */
     public function __construct(
         private readonly ProductRepositoryInterface $productRepository,
         private readonly ProductAction $productAction,
@@ -78,6 +89,7 @@ class Writer
         if ($currency !== $storeCurrency) {
             return Protocol::failed(
                 (string) __(
+                    // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
                     'The price is in %1 but the store\'s base currency is %2. Prices are never converted automatically, so the price was not changed.',
                     $currency,
                     $storeCurrency
@@ -87,13 +99,17 @@ class Writer
         }
 
         if ($target < 0) {
-            return Protocol::failed((string) __('A price cannot be negative, so the price was not changed.'), $reference);
+            return Protocol::failed(
+                (string) __('A price cannot be negative, so the price was not changed.'),
+                $reference
+            );
         }
 
         $decimals = PriceCurrencyInterface::DEFAULT_PRECISION;
         if (abs(round($target, $decimals) - $target) > 0.0000001) {
             return Protocol::failed(
                 (string) __(
+                    // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
                     'The price %1 has more decimals than the store shows (%2). Prices are never rounded automatically, so the price was not changed.',
                     $price,
                     $decimals
@@ -115,6 +131,7 @@ class Writer
             return Protocol::failed(
                 '' !== $reason
                     ? $reason
+                    // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
                     : (string) __('This product is protected from automatic price updates by the store, so the price was not changed.'),
                 $reference
             );
@@ -131,7 +148,8 @@ class Writer
             // the new price, the regular price stays, so the product still shows as discounted.
             $data = ['special_price' => $price];
         } else {
-            // A price at or above the regular one ends a running special price: customers must see exactly this price.
+            // A price at or above the regular one ends a running special price:
+            // customers must see exactly this price.
             $data = ['price' => $price];
             if ($specialActive) {
                 $data['special_price'] = null;
@@ -168,6 +186,7 @@ class Writer
 
         return Protocol::failed(
             (string) __(
+                // phpcs:ignore Generic.Files.LineLength.TooLong -- translatable phrase kept whole for the i18n collector
                 'The store did not keep the new price: %1 was saved but the product sells at %2. A catalog price rule, a tier price or another extension may be changing it.',
                 $price,
                 null === $effective ? '-' : Protocol::numberToString(Protocol::normalizeNumber($effective))
@@ -178,6 +197,10 @@ class Writer
 
     /**
      * Whether the price a guest pays for one unit is the given amount.
+     *
+     * @param Product $product
+     * @param int|float $amount
+     * @return bool
      */
     private function sellsAt(Product $product, int|float $amount): bool
     {
@@ -187,9 +210,13 @@ class Writer
     }
 
     /**
-     * The price a guest pays for one unit, in base currency, before tax: the lowest of
-     * price, special price and tier price, after catalog price rules. Null when the
-     * product has no price.
+     * The price a guest pays for one unit, in base currency, before tax.
+     *
+     * The lowest of price, special price and tier price, after catalog price rules.
+     * Null when the product has no price.
+     *
+     * @param Product $product
+     * @return float|null
      */
     private function effectivePrice(Product $product): ?float
     {
@@ -205,6 +232,10 @@ class Writer
 
     /**
      * Whether a special price is set and its dates include today.
+     *
+     * @param Product $product
+     * @param int $storeId
+     * @return bool
      */
     private function hasActiveSpecialPrice(Product $product, int $storeId): bool
     {
@@ -222,8 +253,12 @@ class Writer
     }
 
     /**
-     * Brings the price index and the page caches up to date. With the indexer on
-     * "Update by Schedule" the index follows on the next cron run instead.
+     * Brings the price index and the page caches up to date.
+     *
+     * With the indexer on "Update by Schedule" the index follows on the next cron run instead.
+     *
+     * @param int $productId
+     * @return void
      */
     private function refresh(int $productId): void
     {

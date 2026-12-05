@@ -21,6 +21,11 @@ class Start extends Action implements HttpPostActionInterface
 {
     public const ADMIN_RESOURCE = 'BlackAha_DynamicPricing::manage';
 
+    /**
+     * @param Context $context
+     * @param Connector $connector
+     * @param Settings $settings
+     */
     public function __construct(
         Context $context,
         private readonly Connector $connector,
@@ -29,6 +34,11 @@ class Start extends Action implements HttpPostActionInterface
         parent::__construct($context);
     }
 
+    /**
+     * Run the action.
+     *
+     * @return Redirect
+     */
     public function execute(): Redirect
     {
         $redirect = $this->resultRedirectFactory->create();
